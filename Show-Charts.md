@@ -33,7 +33,7 @@ Working thesis: successive Bitcoin spiral turns approach each other on a logarit
 | 630,000–840,000 | complete | 794,574 | 2023-06-16 | 2.093738× | 0.320922 | +109.3738% |
 | 840,000–1,050,000 | partial | 891,570 | 2025-04-08 | 1.341577× | 0.127616 | +34.1577% |
 
-Illustrative exponential fit of the minimum log-gap: `D_min(n) ≈ 0.9127 · exp(-0.6131 · n)` with cycle index `n` starting at the first fully observed comparison cycle.
+Illustrative exponential fit of the minimum log-gap: `D_min(n) ≈ 0.9127 · exp(-0.6131 · n)` with cycle index `n` starting at the first observed comparison cycle (including partial coverage).
 Implied half-life of the log-gap under this fit: **1.13 cycles**. This fit is descriptive only and based on very few cycles.
 
 ## Historical minimum
@@ -68,21 +68,9 @@ For the interval from the latest observation to block 1,050,000 (inclusive):
 
 Ratios from 139,349 equally weighted block heights in the observed current cycle: 10th percentile **1.682922×**, median **2.753928×**, 90th percentile **5.696931×**. Each factor multiplies the price exactly 210,000 blocks earlier. This is a descriptive scenario range, not an 80% prediction interval.
 
-## Research hypothesis B: Bitcoin order vs. fiat liquidity
+## Bitcoin vs. fiat spirals
 
-Interpretative thesis: Bitcoin appears to move toward a clearer block-time order, while fiat crisis management requires repeated and potentially growing interventions. The charts below do **not** prove this claim; they are research visuals meant to help inspect the idea.
-
-| Date | Institution | Event | Announced envelope / backstop | BTC price | Block (approx.) |
-|---|---|---|---:|---:|---:|
-| 2010-11-03 | Fed | Fed QE2 | 600 USD bn | $0.19 | 89,435 |
-| 2011-12-21 | ECB | ECB LTRO I | 489 EUR bn | $3.89 | 158,519 |
-| 2012-02-29 | ECB | ECB LTRO II | 530 EUR bn | $4.87 | 169,135 |
-| 2015-01-22 | ECB | ECB APP | 60 EUR bn/month | $233.65 | 340,108 |
-| 2020-03-15 | Fed | Fed COVID QE | 700 USD bn | $5,358.61 | 621,784 |
-| 2020-03-18 | ECB | ECB PEPP | 750 EUR bn | $5,392.49 | 622,126 |
-| 2020-06-04 | ECB | ECB PEPP +600 | 600 EUR bn | $9,813.36 | 633,094 |
-| 2020-12-10 | ECB | ECB PEPP +500 | 500 EUR bn | $18,294.85 | 660,825 |
-| 2023-03-12 | Fed | Fed BTFP | 25 USD bn (backstop) | $22,065.98 | 780,537 |
+For the conceptual Bitcoin/fiat spirals, the global dollar system and monetary data, see [Bitcoin vs. Fiat — Spiral Research](Bitcoin-vs-Fiat.md).
 
 ## Halving spiral
 
@@ -112,21 +100,13 @@ Interpretative thesis: Bitcoin appears to move toward a clearer block-time order
 
 ![Asymptotic convergence](charts/btc-spiral-floor/asymptotic-convergence.png)
 
-## Monetary intervention spiral
-
-![Monetary intervention spiral](charts/btc-spiral-floor/monetary-intervention-spiral.png)
-
-## Bitcoin vs. fiat spirals
-
-![Bitcoin vs. fiat spirals](charts/btc-spiral-floor/bitcoin-vs-fiat-spirals.png)
-
 ## Method and limitations
 
 - A revolution is exactly 210,000 blocks, not four calendar years. Prices are interpolated linearly in log USD price between the daily end-of-day block heights; no extrapolation of observed prices.
 - Ratio `R(h) = P(h) / P(h − 210,000)`. Gap = `(R − 1) × 100%`. The union of both curves’ breakpoints and cycle boundaries captures extrema of this continuous piecewise log-linear model. Calendar dates are for display only and never enter the price calculations.
 - Historical date labels use UTC source days without a suffix. Future dates are estimated (`est.`) from recent average block production.
 - The asymptotic-convergence fit is descriptive and based on very few cycles. It should be read as a hypothesis generator, not as a validated law.
-- The macro / fiat charts use a hand-curated list of selected public interventions. Event envelopes, monthly purchase rates, allotments and backstops are not fully comparable across institutions or time. These charts are therefore illustrative event studies, not a complete monetary aggregate or a proof that a “fiat spiral dissolves”.
+- The intervention overlay uses a hand-curated list of selected public interventions. Event envelopes, monthly purchase rates, allotments and backstops are not fully comparable across institutions or time. The overlay is illustrative, not a complete monetary aggregate. The separate M2 charts use consistent nominal USD values and do not establish that fiat collapses.
 - Daily data cannot exclude intraday or individual-block contacts. The source uses miner timestamps for daily block heights.
 - Raw input data are not republished here. Data attribution: [Black Almanak – BTC Block Height](https://blackalmanak.com/bitcoin/block-height/); prices from [Coin Metrics Community Data](https://coinmetrics.io/community-data/) (CC BY-NC 4.0). [Source methodology](https://blackalmanak.com/methodology/). Non-commercial use; review source terms before redistribution.
 
