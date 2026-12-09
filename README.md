@@ -6,23 +6,95 @@ A block-height-based Bitcoin halving spiral analysis, inspired by the project st
 
 ![Bitcoin halving spiral](charts/btc-spiral-floor/spiral.png)
 
-## Hypothesis
+## What this repository does
 
-At the same phase of consecutive halving cycles, is the BTC/USD price always higher? One revolution is exactly 210,000 blocks. The price ratio `P(h) / P(h-210000)` measures separation; 1 means contact, below 1 means overlap. Two conditional floor curves are displayed: the previous cycle itself and that curve multiplied by the historical minimum ratio. Neither is a prediction or guaranteed support.
+This project studies Bitcoin in **block time** rather than calendar time.
+A full revolution of the spiral is exactly **210,000 blocks**.
+The central observable is the separation ratio:
 
-## Calendar dates and price corridor
+```text
+R(h) = P(h) / P(h - 210,000)
+```
 
-All price comparisons remain in block height. Time-series charts use a UTC calendar axis at the bottom and a block-height axis at the top. The spiral and aligned-cycle charts retain their shared block phase; their legends identify observed calendar ranges. The minimum-gap chart and report include dates of the minima.
+where `h` is block height and `P(h)` is the BTC/USD price.
 
-Historical date labels use the UTC dates in the source without suffixes. Each intermediate block is assigned to the first UTC day whose closing block height reaches or exceeds it; individual block timestamps are not independently verified. Continuous chart axes still interpolate between daily observations, placed at the nominal end of each UTC day, for readability. Future dates (`est.`) are projected from the last closed UTC day using the average block production over the most recent 90 daily intervals, recalculated on every run. Use `--date-window 90` to change this lookback. Calendar estimates never affect the price model and are not exact halving dates.
+- `R(h) > 1` means the current spiral turn remains above the previous turn.
+- `R(h) = 1` means the turns touch.
+- `R(h) < 1` means overlap.
 
-The new `price-corridor.png` extends the price chart through the next halving using the 10th, 50th and 90th percentiles of the observed current-cycle ratio P(h)/P(h−210,000), weighting each interpolated integer block equally. The resulting range is a conditional descriptive scenario, not a statistically validated prediction interval or a guaranteed price range. The report lists these scenarios alongside both floors and estimated dates. As the cycle changes, the quantiles are recalculated from the new cycle's observed blocks and can be unstable when few blocks have elapsed.
+The repository generates:
+
+1. the Bitcoin halving spiral,
+2. historical distance / floor charts,
+3. a future scenario corridor through the next halving,
+4. a logarithmic convergence module,
+5. macro / liquidity overlay spirals.
+
+## Research modules
+
+### 1) Spiral floor hypothesis
+
+At the same phase of consecutive halving cycles, is BTC/USD always above the previous cycle?
+This yields two conditional floor curves:
+
+- **contact floor** = previous cycle price,
+- **calibrated floor** = previous cycle price × historical minimum ratio.
+
+These are conditional scenarios, not guaranteed supports.
+
+### 2) Asymptotic convergence hypothesis
+
+A stronger thesis is that Bitcoin spiral turns approach each other **asymptotically on a logarithmic scale**.
+The relevant measure is:
+
+```text
+D(h) = log10(P(h) / P(h - 210,000))
+```
+
+If `D(h)` stays positive but trends toward zero across cycles, the spiral turns would get ever closer without touching.
+This repository visualizes that idea in `asymptotic-convergence.png`.
+
+### 3) Bitcoin order vs. fiat liquidity hypothesis
+
+A second exploratory module overlays major central-bank liquidity interventions onto Bitcoin block time.
+The purpose is not to prove causality, but to inspect whether Bitcoin’s spiral exhibits increasing internal order while fiat crisis management appears increasingly dependent on recurring interventions.
+
+This module includes:
+
+- `monetary-intervention-spiral.png`
+- `bitcoin-vs-fiat-spirals.png`
+
+These charts are **illustrative event-study visuals**, not proof that a “fiat spiral dissolves”.
+
+## Calendar dates and future projections
+
+All price comparisons remain in block height.
+Time-series charts use:
+
+- a **UTC calendar axis** at the bottom,
+- a **block-height axis** at the top.
+
+Historical date labels use the source UTC days **without suffixes**.
+Future dates are labeled **`(est.)`** and projected from the average block production over the most recent 90 daily intervals.
+
+Calendar estimates are for readability only and never affect the price model.
 
 ## Automation
 
-The GitHub Actions workflow runs daily at 09:37 UTC (after the source's usual update), or manually from **Actions → Update Bitcoin spiral charts → Run workflow**. It downloads confirmed daily prices and block heights, runs tests, regenerates six PNG charts and `Show-Charts.md`, then commits changes. No API key required for the configured public endpoint. A failed or stale download fails the workflow rather than publishing an outdated snapshot as fresh.
+The GitHub Actions workflow runs daily at **09:37 UTC** (after the source usually updates), or manually from:
 
-Create an empty repository and push these files (including hidden `.github/`). If commits fail, check **Settings → Actions → General → Workflow permissions** and branch protection rules. The workflow requests `contents: write`. Scheduled runs execute on the default branch and GitHub may disable schedules for inactive public repositories.
+**Actions → Update Bitcoin spiral charts → Run workflow**
+
+The workflow:
+
+1. downloads the latest daily JSON,
+2. validates freshness and consistency,
+3. runs tests,
+4. regenerates charts,
+5. rewrites `Show-Charts.md`,
+6. commits updated artifacts.
+
+No API key is required for the configured public endpoint.
 
 ## Local usage
 
@@ -44,8 +116,22 @@ Offline / reproducible snapshot:
 python btc_spiral_floor_analysis.py --input /path/to/bitcoin-block-height.json
 ```
 
-Override the download URL with `--url`; change the destination with `--output`. The input must follow the Black Almanak daily JSON schema. The program validates positive prices, strictly increasing priced block heights, consecutive daily observations, and freshness for downloads. It does not extrapolate prices beyond the source history.
+Override the download URL with `--url`; change the destination with `--output`.
+
+## Methodological limitations
+
+- One revolution is exactly 210,000 blocks, not four calendar years.
+- Prices are interpolated linearly in **log price** between observed daily end-of-day block heights.
+- Daily data cannot exclude intraday or individual-block contacts.
+- The convergence fit is descriptive and based on very few cycles.
+- Macro / liquidity charts use a **hand-curated list of selected events**. Event envelopes, purchase paces, allotments and backstops are not fully comparable.
+- The “Bitcoin order vs. fiat liquidity” view is a research hypothesis, not a demonstrated law.
 
 ## Data and licensing
 
-Block-height data: [Black Almanak](https://blackalmanak.com/bitcoin/block-height/), [methodology](https://blackalmanak.com/methodology/). Prices: Coin Metrics Community Data (CC BY-NC 4.0, as attributed in the source). This project is intended for non-commercial research. Raw source JSON is not committed; generated charts and summary metrics retain attribution. Review provider terms before commercial use or redistribution. Daily price sampling and log-linear interpolation cannot establish what occurred at every individual block or intraday. The historical minimum is descriptive and fitted on the same data, not an independently validated forecast.
+Block-height data: [Black Almanak](https://blackalmanak.com/bitcoin/block-height/), [methodology](https://blackalmanak.com/methodology/).
+Prices: Coin Metrics Community Data (CC BY-NC 4.0, as attributed in the source).
+
+This project is intended for non-commercial research.
+Raw source JSON is not committed; generated charts and summary metrics retain attribution.
+Review provider terms before commercial use or redistribution.
