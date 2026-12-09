@@ -79,7 +79,7 @@ def bn(x): return f'{int(x):,}'
 
 
 class BlockCalendar:
-    """Calendar labels for daily observations; interpolation and future dates are estimates."""
+    """Source-day labels for historical blocks and projected dates for future blocks."""
     def __init__(self, dates, h, window=90):
         if window < 1:
             raise ValueError('Date projection window must be positive')
@@ -106,12 +106,13 @@ class BlockCalendar:
     def label(self, x):
         if x < self.h[0]:
             return 'before price history'
-        d = mdates.num2date(float(self.to_day(x))).date().isoformat()
         if x > self.h[-1]:
+            d = mdates.num2date(float(self.to_day(x))).date().isoformat()
             return f'{d} (est.)'
-        if x not in self.h:
-            return f'{d} (interp.)'
-        return d
+        # Assign to the first source day whose closing height reaches this block.
+        # This is a day-bucket assignment, not a lookup of the block timestamp.
+        idx = int(np.searchsorted(self.h, x, side='left'))
+        return self.dates[idx].isoformat()
 
     def range_label(self, start, end):
         a, b = max(start, self.h[0]), min(end, self.h[-1])
@@ -189,7 +190,7 @@ def render(data, out, date_window=90):
 
     fig,ax=axes('Bitcoin price: conditional scenario corridor through next halving','BTC price (USD)')
     fx=cal.to_day(f)
-    ax.plot(cal.to_day(x),a,color='#356b9c',lw=1.5,label='BTC price (observed / interpolated)')
+    ax.plot(cal.to_day(x),a,color='#356b9c',lw=1.5,label='BTC price (daily data)')
     ax.fill_between(fx,floor*q10,floor*q90,color='#5795c8',alpha=.23,label=f'10th–90th percentile scenarios ({q10:.2f}–{q90:.2f}×)')
     ax.plot(fx,floor*q50,color='#d98219',lw=1.6,label=f'Median scenario ({q50:.2f}×)')
     ax.plot(fx,floor*factor,color='#37814d',ls='--',lw=1.2,label=f'Historical minimum ({factor:.2f}×)')
@@ -215,7 +216,7 @@ def render(data, out, date_window=90):
         coverage='complete' if k[0]<=i*CYCLE and k[-1]>=(i+1)*CYCLE else 'partial'
         summaries.append((i,m,coverage))
     fig,ax=plt.subplots(figsize=(8.5,4.4)); vals=[ratio[m] for _,m,_ in summaries]
-    bars=ax.bar([f'Cycle {i}\n{cal.label(k[m])}' for i,m,_ in summaries],vals,color='#c78a25'); ax.bar_label(bars,labels=[pct(v) for v in vals],padding=4); ax.set_ylim(0,max(vals)*1.2); ax.axhline(1,color='#b23b32',ls='--'); ax.set(title='Minimum distance by halving cycle',xlabel='Cycle and date of minimum (interp. = interpolated)',ylabel='Minimum price ratio'); ax.grid(axis='y',alpha=.2); fig.tight_layout(); fig.savefig(folder/'cycle-minima.png',bbox_inches='tight'); plt.close(fig)
+    bars=ax.bar([f'Cycle {i}\n{cal.label(k[m])}' for i,m,_ in summaries],vals,color='#c78a25'); ax.bar_label(bars,labels=[pct(v) for v in vals],padding=4); ax.set_ylim(0,max(vals)*1.2); ax.axhline(1,color='#b23b32',ls='--'); ax.set(title='Minimum distance by halving cycle',xlabel='Cycle and UTC date of minimum',ylabel='Minimum price ratio'); ax.grid(axis='y',alpha=.2); fig.tight_layout(); fig.savefig(folder/'cycle-minima.png',bbox_inches='tight'); plt.close(fig)
 
     m=int(np.argmin(floor)); M=int(np.argmax(floor))
     status='No contact in the interpolated historical series.' if factor>1 else 'Contact or overlap detected in the interpolated historical series.'
@@ -225,10 +226,10 @@ def render(data, out, date_window=90):
     lines+=['','## Conditional floor through next halving','',f'For the interval from the latest observation to block {bn(end)} (inclusive):','', '| Extremum | Block | Date (UTC) | Contact floor | Calibrated floor |','|---|---:|---|---:|---:|',f'| Minimum | {bn(f[m])} | {cal.label(f[m])} | {usd(floor[m])} | {usd(floor[m]*factor)} |',f'| Maximum | {bn(f[M])} | {cal.label(f[M])} | {usd(floor[M])} | {usd(floor[M]*factor)} |',f'| Next halving | {bn(f[-1])} | {cal.label(f[-1])} | {usd(floor[-1])} | {usd(floor[-1]*factor)} |','', '### Block checkpoints','', '| Block | Date (UTC) | Contact floor | Calibrated floor | 10th percentile | Median | 90th percentile |','|---:|---|---:|---:|---:|---:|---:|']
     for z in np.unique(np.r_[h[-1],np.arange((h[-1]//10000+1)*10000,end,10000),end]):
         v=float(price_at(z-CYCLE,h,lp)); lines.append(f'| {bn(z)} | {cal.label(z)} | {usd(v)} | {usd(v*factor)} | {usd(v*q10)} | {usd(v*q50)} | {usd(v*q90)} |')
-    lines+=['','## Conditional price corridor','',f'Ratios from {n_quantiles:,} equally weighted block heights in the observed current cycle: 10th percentile **{q10:.6f}×**, median **{q50:.6f}×**, 90th percentile **{q90:.6f}×**. Each factor multiplies the price exactly 210,000 blocks earlier. This is a descriptive scenario range, not an 80% prediction interval. The factors update as new observations arrive.','',f'Date projection: {cal.rate:.6f} blocks/day, measured over the latest {cal.window} complete daily intervals, anchored to the nominal end of {dates[-1]} UTC at block {bn(h[-1])}. Future dates are estimates and may shift daily.','', 'The date axis shows UTC daily observation dates. Historical dates at sampled heights are as reported by the source; intervening block dates are interpolated, not verified timestamps. Aligned cycles and the spiral keep block phase as their axis; a single calendar axis would be misleading. Their legends show the observed date range of each cycle.']
+    lines+=['','## Conditional price corridor','',f'Ratios from {n_quantiles:,} equally weighted block heights in the observed current cycle: 10th percentile **{q10:.6f}×**, median **{q50:.6f}×**, 90th percentile **{q90:.6f}×**. Each factor multiplies the price exactly 210,000 blocks earlier. This is a descriptive scenario range, not an 80% prediction interval. The factors update as new observations arrive.','',f'Date projection: {cal.rate:.6f} blocks/day, measured over the latest {cal.window} complete daily intervals, anchored to the nominal end of {dates[-1]} UTC at block {bn(h[-1])}. Future dates are estimates and may shift daily.','', 'Historical date labels use UTC source days: each block is assigned to the first day whose closing block height reaches or exceeds it. These are day-bucket assignments, not individually verified block timestamps. Calendar chart axes use a continuous mapping between daily observations for readability. Only projected dates carry the (est.) suffix. Aligned cycles and the spiral retain block phase as their axis; their legends show the observed date ranges.']
     for title,name in [('Halving spiral','spiral.png'),('Aligned cycles','aligned-cycles.png'),('Historical distance','distance.png'),('Cycle minimum gaps','cycle-minima.png'),('Current cycle and floor curves','cycle-floor.png'),('Conditional price corridor','price-corridor.png')]:
         lines+=['',f'## {title}','',f'![{title}](charts/btc-spiral-floor/{name})']
-    lines+=['','## Method and limitations','','- A revolution is exactly 210,000 blocks, not four calendar years. Prices are interpolated linearly in log USD price between the daily end-of-day block heights; no extrapolation of observed prices.','- Ratio R(h) = P(h) / P(h − 210,000). Gap = (R − 1) × 100%. The union of both curves’ breakpoints and cycle boundaries captures extrema of this continuous piecewise log-linear model. (interp.) marks an interpolated historical date; (est.) marks a projected future date. Daily observations are positioned at the nominal end of their UTC day, not the actual block timestamp. Date estimates are labels only and never enter the price calculations. Completed cycle intervals include their closing boundary.','- Contact floor = previous cycle price. Calibrated floor = previous cycle price × historical minimum ratio. These are conditional scenarios, not guaranteed supports. The latter is fitted in-sample, may decline as new data arrive and is not an out-of-sample forecast. If R ≤ 1, the strict no-contact hypothesis has failed in this model.','- Daily data cannot exclude intraday or individual-block contacts. The source uses miner timestamps for daily block heights.','- Raw input data are not republished here. Data attribution: [Black Almanak – BTC Block Height]('+SOURCE+'); prices from [Coin Metrics Community Data](https://coinmetrics.io/community-data/) (CC BY-NC 4.0). [Source methodology](https://blackalmanak.com/methodology/). Non-commercial use; review source terms before redistribution.','','Generated automatically by `btc_spiral_floor_analysis.py`.','']
+    lines+=['','## Method and limitations','','- A revolution is exactly 210,000 blocks, not four calendar years. Prices are interpolated linearly in log USD price between the daily end-of-day block heights; no extrapolation of observed prices.','- Ratio R(h) = P(h) / P(h − 210,000). Gap = (R − 1) × 100%. The union of both curves’ breakpoints and cycle boundaries captures extrema of this continuous piecewise log-linear model. Calendar dates are for display only and never enter the price calculations. Completed cycle intervals include their closing boundary.','- Contact floor = previous cycle price. Calibrated floor = previous cycle price × historical minimum ratio. These are conditional scenarios, not guaranteed supports. The latter is fitted in-sample, may decline as new data arrive and is not an out-of-sample forecast. If R ≤ 1, the strict no-contact hypothesis has failed in this model.','- Daily data cannot exclude intraday or individual-block contacts. The source uses miner timestamps for daily block heights.','- Raw input data are not republished here. Data attribution: [Black Almanak – BTC Block Height]('+SOURCE+'); prices from [Coin Metrics Community Data](https://coinmetrics.io/community-data/) (CC BY-NC 4.0). [Source methodology](https://blackalmanak.com/methodology/). Non-commercial use; review source terms before redistribution.','','Generated automatically by `btc_spiral_floor_analysis.py`.','']
     (out/'Show-Charts.md').write_text('\n'.join(lines),encoding='utf-8')
     print(f'{dates[-1]} | {len(h)} daily prices | minimum gap {pct(factor)} at {k[j]}')
 

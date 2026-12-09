@@ -35,10 +35,23 @@ class TestSpiral(unittest.TestCase):
         cal=BlockCalendar(dates,h,2)
         self.assertEqual(cal.rate,155)
         self.assertEqual(cal.label(550),'2026-01-04')
-        self.assertEqual(cal.label(500),'2026-01-04 (interp.)')
+        self.assertEqual(cal.label(500),'2026-01-04')
         self.assertEqual(cal.label(860),'2026-01-06 (est.)')
         x=np.array([100,220,400,550,1000])
         np.testing.assert_allclose(cal.to_block(cal.to_day(x)),x)
+    def test_historical_dates_use_source_day_buckets(self):
+        dates=[date(2026,1,1)+timedelta(days=i) for i in range(4)]
+        cal=BlockCalendar(dates,np.array([100,240,400,550]),2)
+        for block, expected in [(100,'2026-01-01'),(101,'2026-01-02'),
+                                (240,'2026-01-02'),(241,'2026-01-03'),
+                                (400,'2026-01-03'),(401,'2026-01-04'),
+                                (550,'2026-01-04')]:
+            with self.subTest(block=block):
+                self.assertEqual(cal.label(block),expected)
+        self.assertEqual(cal.label(99),'before price history')
+        self.assertEqual(cal.label(551),'2026-01-05 (est.)')
+        self.assertEqual(cal.range_label(101,400),'2026-01-02 – 2026-01-03')
+
     def test_calendar_short_window(self):
         dates=[date(2026,1,1),date(2026,1,2)]
         cal=BlockCalendar(dates,np.array([100,240]),90)
