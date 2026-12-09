@@ -1,6 +1,7 @@
 import unittest
+from datetime import date, timedelta
 import numpy as np
-from btc_spiral_floor_analysis import compare, future_floor, price_at, CYCLE
+from btc_spiral_floor_analysis import compare, future_floor, price_at, CYCLE, BlockCalendar, corridor_factors
 
 class TestSpiral(unittest.TestCase):
     def test_constant_cycle_growth(self):
@@ -27,5 +28,28 @@ class TestSpiral(unittest.TestCase):
         k,_,_,r=compare(h,p)
         self.assertEqual(k[np.argmin(r)],210100)
         self.assertAlmostEqual(r.min(),np.sqrt(20*22)/10)
+
+    def test_calendar_observed_and_projected(self):
+        dates=[date(2026,1,1)+timedelta(days=i) for i in range(4)]
+        h=np.array([100,240,400,550])
+        cal=BlockCalendar(dates,h,2)
+        self.assertEqual(cal.rate,155)
+        self.assertEqual(cal.label(550),'2026-01-04')
+        self.assertEqual(cal.label(500),'2026-01-04 (interp.)')
+        self.assertEqual(cal.label(860),'2026-01-06 (est.)')
+        x=np.array([100,220,400,550,1000])
+        np.testing.assert_allclose(cal.to_block(cal.to_day(x)),x)
+    def test_calendar_short_window(self):
+        dates=[date(2026,1,1),date(2026,1,2)]
+        cal=BlockCalendar(dates,np.array([100,240]),90)
+        self.assertEqual(cal.window,1)
+        self.assertEqual(cal.rate,140)
+        with self.assertRaises(ValueError):
+            BlockCalendar(dates,np.array([100,240]),0)
+    def test_corridor_equal_block_weight(self):
+        h=np.array([0,100000,210000,350000,420000,470000])
+        q,n=corridor_factors(h,2**(h/CYCLE))
+        np.testing.assert_allclose(q,[2,2,2])
+        self.assertEqual(n,50001)
 
 if __name__=='__main__': unittest.main()

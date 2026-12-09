@@ -10,9 +10,17 @@ A block-height-based Bitcoin halving spiral analysis, inspired by the project st
 
 At the same phase of consecutive halving cycles, is the BTC/USD price always higher? One revolution is exactly 210,000 blocks. The price ratio `P(h) / P(h-210000)` measures separation; 1 means contact, below 1 means overlap. Two conditional floor curves are displayed: the previous cycle itself and that curve multiplied by the historical minimum ratio. Neither is a prediction or guaranteed support.
 
+## Calendar dates and price corridor
+
+All price comparisons remain in block height. Time-series charts use a UTC calendar axis at the bottom and a block-height axis at the top. The spiral and aligned-cycle charts retain their shared block phase; their legends identify observed calendar ranges. The minimum-gap chart and report include dates of the minima.
+
+Historical daily observations use their exact source dates, placed at the nominal end of the UTC day. Dates of intermediate blocks are interpolated (`interp.`); individual block timestamps are not available in the daily source. Future dates (`est.`) are projected from the last closed UTC day using the average block production over the most recent 90 daily intervals, recalculated on every run. Use `--date-window 90` to change this lookback. Calendar estimates never affect the price model and are not exact halving dates.
+
+The new `price-corridor.png` extends the price chart through the next halving using the 10th, 50th and 90th percentiles of the observed current-cycle ratio P(h)/P(h−210,000), weighting each interpolated integer block equally. The resulting range is a conditional descriptive scenario, not a statistically validated prediction interval or a guaranteed price range. The report lists these scenarios alongside both floors and estimated dates. As the cycle changes, the quantiles are recalculated from the new cycle's observed blocks and can be unstable when few blocks have elapsed.
+
 ## Automation
 
-The GitHub Actions workflow runs daily at 09:37 UTC (after the source's usual update), or manually from **Actions → Update Bitcoin spiral charts → Run workflow**. It downloads confirmed daily prices and block heights, runs tests, regenerates five PNG charts and `Show-Charts.md`, then commits changes. No API key required for the configured public endpoint. A failed or stale download fails the workflow rather than publishing an outdated snapshot as fresh.
+The GitHub Actions workflow runs daily at 09:37 UTC (after the source's usual update), or manually from **Actions → Update Bitcoin spiral charts → Run workflow**. It downloads confirmed daily prices and block heights, runs tests, regenerates six PNG charts and `Show-Charts.md`, then commits changes. No API key required for the configured public endpoint. A failed or stale download fails the workflow rather than publishing an outdated snapshot as fresh.
 
 Create an empty repository and push these files (including hidden `.github/`). If commits fail, check **Settings → Actions → General → Workflow permissions** and branch protection rules. The workflow requests `contents: write`. Scheduled runs execute on the default branch and GitHub may disable schedules for inactive public repositories.
 
