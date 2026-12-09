@@ -96,9 +96,28 @@ For the conceptual Bitcoin/fiat spirals, the global dollar system and monetary d
 
 ![Conditional price corridor](charts/btc-spiral-floor/price-corridor.png)
 
+[Open interactive price corridor](https://newyear2006.github.io/Btc-Spiral-Floor-Analysis/price-corridor.html) · hover for date, block height and USD values (requires GitHub Pages).
+
 ## Asymptotic convergence
 
 ![Asymptotic convergence](charts/btc-spiral-floor/asymptotic-convergence.png)
+
+## Historical corridor replay
+
+[Open interactive historical chart](https://newyear2006.github.io/Btc-Spiral-Floor-Analysis/historical-corridor.html) · [Interactive current corridor](https://newyear2006.github.io/Btc-Spiral-Floor-Analysis/price-corridor.html) (requires GitHub Pages deployment).
+
+![Historical corridor replay](charts/btc-spiral-floor/historical-corridor.png)
+
+The full price history is shown from the first available observation. For each completed cycle with sufficient comparison data, the corridor is frozen at the last available daily observation at or before block phase 105,000. Quantiles use only the observed part of that cycle, with equal weighting of interpolated block heights. The previous-cycle price is already known. Calendar dates of replay targets are realized historical dates, not forecasts made at the origin. No future observations are used to calibrate the scenario. The first training cycle has incomplete coverage where earlier price history is unavailable.
+
+| Cycle | Forecast origin (UTC) | Origin block | Training blocks | 10th / median / 90th factor | Later daily observations inside band |
+|---|---|---:|---:|---|---:|
+| 210,000–420,000 | 2014-08-10 | 314,981 | 36,031 (partial) | 1795.556 / 4115.466 / 12140.585 | 0/698 (0.0%) |
+| 420,000–630,000 | 2018-05-28 | 524,883 | 104,884 | 6.030 / 13.402 / 30.882 | 619/713 (86.8%) |
+| 630,000–840,000 | 2022-05-04 | 734,937 | 104,938 | 4.188 / 14.476 / 30.226 | 359/716 (50.1%) |
+
+Coverage is a descriptive replay score on observed daily prices after origin, not a probability or an independently validated forecast. The midpoint rule was selected retrospectively. Historical source revisions are not controlled.
+
 
 ## Method and limitations
 
