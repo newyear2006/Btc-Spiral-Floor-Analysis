@@ -23,13 +23,13 @@ No contact in the interpolated historical series.
 
 ## Historical minimum
 
-Block **891,570** (2025-04-08): $76,351.43 vs. $56,911.70 at block 681,570 (2021-05-02 (interp.)).
+Block **891,570** (2025-04-08): $76,351.43 vs. $56,911.70 at block 681,570 (2021-05-02).
 
 | Cycle (blocks) | Coverage | Minimum block | Date | Ratio | Gap |
 |---|---|---:|---|---:|---:|
-| 210,000–420,000 | partial | 339,465 | 2015-01-18 (interp.) | 7.023497× | +602.3497% |
-| 420,000–630,000 | complete | 440,531 | 2016-11-25 (interp.) | 3.202709× | +220.2709% |
-| 630,000–840,000 | complete | 794,574 | 2023-06-16 (interp.) | 2.093738× | +109.3738% |
+| 210,000–420,000 | partial | 339,465 | 2015-01-18 | 7.023497× | +602.3497% |
+| 420,000–630,000 | complete | 440,531 | 2016-11-25 | 3.202709× | +220.2709% |
+| 630,000–840,000 | complete | 794,574 | 2023-06-16 | 2.093738× | +109.3738% |
 | 840,000–1,050,000 | partial | 891,570 | 2025-04-08 | 1.341577× | +34.1577% |
 
 ## Conditional floor through next halving
@@ -62,7 +62,7 @@ Ratios from 139,349 equally weighted block heights in the observed current cycle
 
 Date projection: 145.144444 blocks/day, measured over the latest 90 complete daily intervals, anchored to the nominal end of 2026-12-08 UTC at block 979,348. Future dates are estimates and may shift daily.
 
-The date axis shows UTC daily observation dates. Historical dates at sampled heights are as reported by the source; intervening block dates are interpolated, not verified timestamps. Aligned cycles and the spiral keep block phase as their axis; a single calendar axis would be misleading. Their legends show the observed date range of each cycle.
+Historical date labels use UTC source days: each block is assigned to the first day whose closing block height reaches or exceeds it. These are day-bucket assignments, not individually verified block timestamps. Calendar chart axes use a continuous mapping between daily observations for readability. Only projected dates carry the (est.) suffix. Aligned cycles and the spiral retain block phase as their axis; their legends show the observed date ranges.
 
 ## Halving spiral
 
@@ -91,7 +91,7 @@ The date axis shows UTC daily observation dates. Historical dates at sampled hei
 ## Method and limitations
 
 - A revolution is exactly 210,000 blocks, not four calendar years. Prices are interpolated linearly in log USD price between the daily end-of-day block heights; no extrapolation of observed prices.
-- Ratio R(h) = P(h) / P(h − 210,000). Gap = (R − 1) × 100%. The union of both curves’ breakpoints and cycle boundaries captures extrema of this continuous piecewise log-linear model. (interp.) marks an interpolated historical date; (est.) marks a projected future date. Daily observations are positioned at the nominal end of their UTC day, not the actual block timestamp. Date estimates are labels only and never enter the price calculations. Completed cycle intervals include their closing boundary.
+- Ratio R(h) = P(h) / P(h − 210,000). Gap = (R − 1) × 100%. The union of both curves’ breakpoints and cycle boundaries captures extrema of this continuous piecewise log-linear model. Calendar dates are for display only and never enter the price calculations. Completed cycle intervals include their closing boundary.
 - Contact floor = previous cycle price. Calibrated floor = previous cycle price × historical minimum ratio. These are conditional scenarios, not guaranteed supports. The latter is fitted in-sample, may decline as new data arrive and is not an out-of-sample forecast. If R ≤ 1, the strict no-contact hypothesis has failed in this model.
 - Daily data cannot exclude intraday or individual-block contacts. The source uses miner timestamps for daily block heights.
 - Raw input data are not republished here. Data attribution: [Black Almanak – BTC Block Height](https://blackalmanak.com/bitcoin/block-height/); prices from [Coin Metrics Community Data](https://coinmetrics.io/community-data/) (CC BY-NC 4.0). [Source methodology](https://blackalmanak.com/methodology/). Non-commercial use; review source terms before redistribution.
