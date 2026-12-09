@@ -16,6 +16,7 @@ import numpy as np
 import requests
 from money_supply_analysis import load_m2, render_money_supply
 from macro_research import PAGE, research_markdown
+from interactive_corridors import render_interactive, report_lines, PAGES
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -465,7 +466,11 @@ def render(data, out, date_window=90, m2_rows=None):
         ('Asymptotic convergence', 'asymptotic-convergence.png'),
     ]:
         lines += ['', f'## {title}', '', f'![{title}](charts/btc-spiral-floor/{name})']
+        if name == 'price-corridor.png':
+            lines += ['', f'[Open interactive price corridor]({PAGES}price-corridor.html) · hover for date, block height and USD values (requires GitHub Pages).']
 
+    snaps = render_interactive(h,p,cal,f,floor,(q10,q50,q90),factor,out,folder)
+    lines += report_lines(snaps,cal)
     lines += ['', '## Method and limitations', '',
               '- A revolution is exactly 210,000 blocks, not four calendar years. Prices are interpolated linearly in log USD price between the daily end-of-day block heights; no extrapolation of observed prices.',
               '- Ratio `R(h) = P(h) / P(h − 210,000)`. Gap = `(R − 1) × 100%`. The union of both curves’ breakpoints and cycle boundaries captures extrema of this continuous piecewise log-linear model. Calendar dates are for display only and never enter the price calculations.',

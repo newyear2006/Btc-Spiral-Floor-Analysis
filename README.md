@@ -140,3 +140,11 @@ Prices: Coin Metrics Community Data (CC BY-NC 4.0, as attributed in the source).
 This project is intended for non-commercial research.
 Raw source JSON is not committed; generated charts and summary metrics retain attribution.
 Review provider terms before commercial use or redistribution.
+
+## Interactive charts (GitHub Pages)
+
+[Interactive current corridor](https://newyear2006.github.io/Btc-Spiral-Floor-Analysis/price-corridor.html) · [Historical corridor replay](https://newyear2006.github.io/Btc-Spiral-Floor-Analysis/historical-corridor.html).
+
+In repository **Settings → Pages → Build and deployment → Source**, select **GitHub Actions** once. Run the existing update workflow. It generates an offline-capable `interactive/` site, uploads only that folder and deploys it to Pages after publishing the Markdown/PNG updates. The directory is deliberately gitignored; do not commit generated HTML or the shared Plotly library. Locally open `interactive/index.html` after running the script. Links target the original project URL; forks must adjust `PAGES` in `interactive_corridors.py` and the links.
+
+The historical replay freezes the same current-cycle quantile rule at the last observed day at or before phase 105,000 for each eligible completed cycle. Only prices known at the origin are used to compute the forecast. Observed later daily prices are used solely for comparison. Earlier prices may be unavailable, and source revisions and retrospective model selection are not controlled. Historical target dates are realized dates, not as-of-origin estimates.
