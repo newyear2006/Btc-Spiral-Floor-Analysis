@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bitcoin halving spiral analysis with floor, corridor and macro overlays."""
 import argparse
+import shutil
 import json
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
@@ -13,6 +14,8 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 import numpy as np
 import requests
+from money_supply_analysis import load_m2, render_money_supply
+from macro_research import PAGE, research_markdown
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -218,7 +221,7 @@ def setup_time_axes(cal, title, ylabel):
     return fig, ax
 
 
-def render(data, out, date_window=90):
+def render(data, out, date_window=90, m2_rows=None):
     dates, h, p = parse_data(data)
     cal = BlockCalendar(dates, h, date_window)
     event_pts = event_points(dates, h, p)
@@ -237,6 +240,12 @@ def render(data, out, date_window=90):
     current_ratio = float(ratio[-1])
     folder = out / 'charts' / 'btc-spiral-floor'
     folder.mkdir(parents=True, exist_ok=True)
+    # Keep report images available for --output to a separate directory.
+    (out / 'assets').mkdir(parents=True, exist_ok=True)
+    for asset in ('spiral-concept.png', 'dollar-system.svg'):
+        src, dst = ROOT / 'assets' / asset, out / 'assets' / asset
+        if src.resolve() != dst.resolve():
+            shutil.copyfile(src, dst)
 
     plt.rcParams.update({'figure.facecolor': 'white', 'axes.facecolor': 'white', 'axes.spines.top': False, 'axes.spines.right': False, 'font.size': 10, 'axes.titleweight': 'bold', 'savefig.dpi': 160})
     colors = plt.get_cmap('tab10')
@@ -270,7 +279,7 @@ def render(data, out, date_window=90):
     for ev in event_pts:
         t = 2 * np.pi * ev.block / CYCLE
         r = np.log10(ev.price) - offset
-        size = 35 + 25 * np.log10(ev.amount_bn + 1)
+        size = 24  # uniform size: heterogeneous intervention amounts are not comparable
         ax.scatter([t], [r], s=size**2/12, color=event_colors.get(ev.family, '#444444'), alpha=.85, edgecolors='white', linewidths=.6)
         ax.annotate(ev.label, xy=(t, r), xytext=(6, 3), textcoords='offset points', fontsize=8)
     ax.set_yticks(ticks - offset, [f'${10.**x:,.3g}' if x < 0 else f'${10.**x:,.0f}' for x in ticks])
@@ -386,37 +395,14 @@ def render(data, out, date_window=90):
     fig.savefig(folder / 'asymptotic-convergence.png', bbox_inches='tight')
     plt.close(fig)
 
-    # Bitcoin vs Fiat spiral comparison (conceptual research view)
-    fig = plt.figure(figsize=(13, 6.2))
-    ax1 = fig.add_subplot(1, 2, 1, projection='polar')
-    ax1.plot(theta, np.log10(p) - offset, color='#356b9c', lw=1.2)
-    ax1.set_theta_zero_location('N')
-    ax1.set_theta_direction(-1)
-    ax1.set_xticks(np.arange(4) * np.pi / 2, ['Halving', '52,500', '105,000', '157,500'])
-    ax1.set_yticks(ticks - offset, [f'${10.**x:,.0f}' if x >= 0 else f'${10.**x:,.3g}' for x in ticks])
-    ax1.set_title('Bitcoin price spiral\n(order around a fixed 210k-block cadence)', pad=20)
-
-    ax2 = fig.add_subplot(1, 2, 2, projection='polar')
-    if event_pts:
-        ev_theta = np.array([2 * np.pi * ev.block / CYCLE for ev in event_pts])
-        ev_r_raw = np.log10(np.array([ev.amount_bn for ev in event_pts]))
-        ev_r = ev_r_raw - ev_r_raw.min() + 0.8
-        ax2.plot(ev_theta, ev_r, color='#888888', lw=.9, alpha=.7)
-        for ev, t, r in zip(event_pts, ev_theta, ev_r):
-            ax2.scatter([t], [r], color=event_colors.get(ev.family, '#444444'), s=70)
-            ax2.annotate(ev.label, xy=(t, r), xytext=(5, 4), textcoords='offset points', fontsize=7)
-        ax2.set_yticks(np.linspace(ev_r.min(), ev_r.max(), min(4, len(event_pts))))
-        tick_vals = np.interp(ax2.get_yticks(), [ev_r.min(), ev_r.max()], [10 ** ev_r_raw.min(), 10 ** ev_r_raw.max()])
-        ax2.set_yticklabels([f'{v:,.0f} bn' for v in tick_vals])
-    ax2.set_theta_zero_location('N')
-    ax2.set_theta_direction(-1)
-    ax2.set_xticks(np.arange(4) * np.pi / 2, ['Halving', '52,500', '105,000', '157,500'])
-    ax2.set_title('Fiat liquidity intervention spiral\n(event-based, irregular and illustrative)', pad=20)
-    fig.suptitle('Bitcoin order vs. fiat liquidity interventions', y=.98, fontsize=13, fontweight='bold')
-    fig.text(.5, .02, 'Left: observed BTC price path in halving-block time. Right: selected central-bank intervention events sized by announced envelope / backstop. The right panel is an event-study visual aid, not a complete monetary aggregate.', ha='center', fontsize=9)
-    fig.tight_layout(rect=(0, .05, 1, .96))
-    fig.savefig(folder / 'bitcoin-vs-fiat-spirals.png', bbox_inches='tight')
-    plt.close(fig)
+    # Use a homogeneous money stock rather than mixed intervention amounts.
+    money_result = None
+    if m2_rows is not None:
+        money_result = render_money_supply(m2_rows, dates, h, p, folder)
+    else:
+        # Do not leave an old chart presented as the current result.
+        for name in ('bitcoin-vs-fiat-spirals.png', 'money-supply-cycle-gap.png'):
+            (folder / name).unlink(missing_ok=True)
 
     m = int(np.argmin(floor))
     M = int(np.argmax(floor))
@@ -451,7 +437,7 @@ def render(data, out, date_window=90):
         lines.append(f'| {bn(i*CYCLE)}–{bn((i+1)*CYCLE)} | {coverage} | {bn(k[midx])} | {cal.label(k[midx])} | {ratio[midx]:.6f}× | {np.log10(ratio[midx]):.6f} | {pct(ratio[midx])} |')
     if decay:
         half_life = np.log(0.5) / decay['b'] if decay['b'] < 0 else float('nan')
-        lines += ['', f'Illustrative exponential fit of the minimum log-gap: `D_min(n) ≈ {decay["a"]:.4f} · exp({decay["b"]:.4f} · n)` with cycle index `n` starting at the first fully observed comparison cycle.', f'Implied half-life of the log-gap under this fit: **{half_life:.2f} cycles**. This fit is descriptive only and based on very few cycles.']
+        lines += ['', f'Illustrative exponential fit of the minimum log-gap: `D_min(n) ≈ {decay["a"]:.4f} · exp({decay["b"]:.4f} · n)` with cycle index `n` starting at the first observed comparison cycle (including partial coverage).', f'Implied half-life of the log-gap under this fit: **{half_life:.2f} cycles**. This fit is descriptive only and based on very few cycles.']
 
     lines += ['', '## Historical minimum', '', f'Block **{bn(k[j])}** ({cal.label(k[j])}): {usd(now[j])} vs. {usd(prev[j])} at block {bn(k[j]-CYCLE)} ({cal.label(k[j]-CYCLE)}).', '',
               '## Conditional floor through next halving', '', f'For the interval from the latest observation to block {bn(end)} (inclusive):', '',
@@ -466,11 +452,8 @@ def render(data, out, date_window=90):
         lines.append(f'| {bn(z)} | {cal.label(z)} | {usd(v)} | {usd(v*factor)} | {usd(v*q10)} | {usd(v*q50)} | {usd(v*q90)} |')
 
     lines += ['', '## Conditional price corridor', '', f'Ratios from {n_quantiles:,} equally weighted block heights in the observed current cycle: 10th percentile **{q10:.6f}×**, median **{q50:.6f}×**, 90th percentile **{q90:.6f}×**. Each factor multiplies the price exactly 210,000 blocks earlier. This is a descriptive scenario range, not an 80% prediction interval.', '',
-              '## Research hypothesis B: Bitcoin order vs. fiat liquidity', '',
-              'Interpretative thesis: Bitcoin appears to move toward a clearer block-time order, while fiat crisis management requires repeated and potentially growing interventions. The charts below do **not** prove this claim; they are research visuals meant to help inspect the idea.', '',
-              '| Date | Institution | Event | Announced envelope / backstop | BTC price | Block (approx.) |', '|---|---|---|---:|---:|---:|']
-    for ev in event_pts:
-        lines.append(f'| {ev.when.isoformat()} | {ev.family} | {ev.label} | {ev.amount_bn:,.0f} {ev.unit} | {usd(ev.price)} | {bn(ev.block)} |')
+              '## Bitcoin vs. fiat spirals', '',
+              'For the conceptual Bitcoin/fiat spirals, the global dollar system and monetary data, see [Bitcoin vs. Fiat — Spiral Research](Bitcoin-vs-Fiat.md).']
 
     for title, name in [
         ('Halving spiral', 'spiral.png'),
@@ -480,8 +463,6 @@ def render(data, out, date_window=90):
         ('Current cycle and floor curves', 'cycle-floor.png'),
         ('Conditional price corridor', 'price-corridor.png'),
         ('Asymptotic convergence', 'asymptotic-convergence.png'),
-        ('Monetary intervention spiral', 'monetary-intervention-spiral.png'),
-        ('Bitcoin vs. fiat spirals', 'bitcoin-vs-fiat-spirals.png'),
     ]:
         lines += ['', f'## {title}', '', f'![{title}](charts/btc-spiral-floor/{name})']
 
@@ -490,11 +471,12 @@ def render(data, out, date_window=90):
               '- Ratio `R(h) = P(h) / P(h − 210,000)`. Gap = `(R − 1) × 100%`. The union of both curves’ breakpoints and cycle boundaries captures extrema of this continuous piecewise log-linear model. Calendar dates are for display only and never enter the price calculations.',
               '- Historical date labels use UTC source days without a suffix. Future dates are estimated (`est.`) from recent average block production.',
               '- The asymptotic-convergence fit is descriptive and based on very few cycles. It should be read as a hypothesis generator, not as a validated law.',
-              '- The macro / fiat charts use a hand-curated list of selected public interventions. Event envelopes, monthly purchase rates, allotments and backstops are not fully comparable across institutions or time. These charts are therefore illustrative event studies, not a complete monetary aggregate or a proof that a “fiat spiral dissolves”.',
+              '- The intervention overlay uses a hand-curated list of selected public interventions. Event envelopes, monthly purchase rates, allotments and backstops are not fully comparable across institutions or time. The overlay is illustrative, not a complete monetary aggregate. The separate M2 charts use consistent nominal USD values and do not establish that fiat collapses.',
               '- Daily data cannot exclude intraday or individual-block contacts. The source uses miner timestamps for daily block heights.',
               f'- Raw input data are not republished here. Data attribution: [Black Almanak – BTC Block Height]({SOURCE}); prices from [Coin Metrics Community Data](https://coinmetrics.io/community-data/) (CC BY-NC 4.0). [Source methodology](https://blackalmanak.com/methodology/). Non-commercial use; review source terms before redistribution.', '',
               'Generated automatically by `btc_spiral_floor_analysis.py`.', '']
     (out / 'Show-Charts.md').write_text('\n'.join(lines), encoding='utf-8')
+    (out / PAGE).write_text(research_markdown(dates, h, p, cal, event_pts, money_result), encoding='utf-8')
     print(f'{dates[-1]} | {len(h)} daily prices | minimum gap {pct(factor)} at {k[j]} | {len(event_pts)} macro events')
 
 
@@ -505,6 +487,8 @@ def main():
     ap.add_argument('--date-window', type=int, default=90, help='Trailing days used to estimate blocks/day')
     ap.add_argument('--output', type=Path, default=ROOT)
     ap.add_argument('--max-age-days', type=int, default=3, help='Reject stale downloads; local input is exempt')
+    ap.add_argument('--m2-input', type=Path, help='Local FRED M2SL CSV instead of download')
+    ap.add_argument('--skip-m2', action='store_true', help='Skip optional M2 download and chart generation')
     args = ap.parse_args()
     data = load_data(args.input, args.url)
     dates, _, _ = parse_data(data)
@@ -513,7 +497,18 @@ def main():
         if age < 1 or age > args.max_age_days:
             raise ValueError(f'Unexpected latest closed day {dates[-1]} (age={age})')
     args.output.mkdir(parents=True, exist_ok=True)
-    render(data, args.output, args.date_window)
+    m2_rows = None
+    if not args.skip_m2:
+        try:
+            m2_rows = load_m2(args.m2_input)
+            if not args.m2_input and (dates[-1]-m2_rows[-1][0]).days > 100:
+                raise ValueError('M2 history is unexpectedly stale')
+        except (requests.RequestException, OSError, ValueError) as exc:
+            if args.m2_input:
+                raise
+            m2_rows = None
+            print(f'Warning: M2 unavailable: {exc}')
+    render(data, args.output, args.date_window, m2_rows)
 
 
 if __name__ == '__main__':

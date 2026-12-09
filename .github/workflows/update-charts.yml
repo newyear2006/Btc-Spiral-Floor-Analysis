@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -25,7 +25,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add Show-Charts.md charts/btc-spiral-floor/
+          git add Show-Charts.md Bitcoin-vs-Fiat.md charts/btc-spiral-floor/
           if git diff --cached --quiet; then
             echo 'No changes to publish.'
           else

@@ -2,7 +2,9 @@
 
 A block-height-based Bitcoin halving spiral analysis, inspired by the project structure of [Btc-Powerlaw-Analysis](https://github.com/newyear2006/Btc-Powerlaw-Analysis).
 
-**[Show charts and latest results →](Show-Charts.md)**
+**[Show charts and latest Bitcoin results →](Show-Charts.md)**
+
+**[Bitcoin vs. Fiat — Spiral Research →](Bitcoin-vs-Fiat.md)**
 
 ![Bitcoin halving spiral](charts/btc-spiral-floor/spiral.png)
 
@@ -56,15 +58,18 @@ This repository visualizes that idea in `asymptotic-convergence.png`.
 
 ### 3) Bitcoin order vs. fiat liquidity hypothesis
 
-A second exploratory module overlays major central-bank liquidity interventions onto Bitcoin block time.
-The purpose is not to prove causality, but to inspect whether Bitcoin’s spiral exhibits increasing internal order while fiat crisis management appears increasingly dependent on recurring interventions.
+The conceptual figure supplied for this project appears at the beginning of the [separate Bitcoin vs. Fiat research page](Bitcoin-vs-Fiat.md). It illustrates converging BTC log-price turns versus a hypothetical expanding liquidity path. It is not a forecast or empirical proof.
 
-This module includes:
+The separate research page also contains a schematic of global dollar funding layers and a roadmap of BIS and FRED indicators. Only M2 is currently fetched automatically; it is not the entire eurodollar system.
 
-- `monetary-intervention-spiral.png`
-- `bitcoin-vs-fiat-spirals.png`
+The empirical comparison uses US M2 (seasonally adjusted monthly broad money; [FRED M2SL](https://fred.stlouisfed.org/series/M2SL)), not mixed intervention volumes. Both observed spirals share block phase and the common observation period, but use explicitly different radial scales: logarithmic USD for BTC, linear USD trillions for M2. A second chart measures the absolute and relative M2 gap versus exactly 210,000 blocks earlier. It can decrease as well as increase. M2 is not central-bank liquidity or a global money stock.
 
-These charts are **illustrative event-study visuals**, not proof that a “fiat spiral dissolves”.
+- `assets/spiral-concept.png` (static illustration)
+- `monetary-intervention-spiral.png` (selected events, uniform marker size)
+- `bitcoin-vs-fiat-spirals.png` (empirical BTC/M2 comparison)
+- `money-supply-cycle-gap.png` (absolute and relative M2 gaps)
+
+FRED monthly averages are assigned to their reference month-end block heights for historical visualization, not publication dates. Prior-cycle M2 is interpolated linearly in block height. The series is revisable. No M2 projections are made. The workflow fetches M2 with no key; if the request fails or the data are over 100 days behind the latest BTC day, the BTC report still updates and explicitly marks M2 unavailable instead of displaying stale charts. For offline use pass `--m2-input /path/to/M2SL.csv` or `--skip-m2`.
 
 ## Calendar dates and future projections
 
@@ -91,7 +96,7 @@ The workflow:
 2. validates freshness and consistency,
 3. runs tests,
 4. regenerates charts,
-5. rewrites `Show-Charts.md`,
+5. rewrites `Show-Charts.md` and `Bitcoin-vs-Fiat.md`,
 6. commits updated artifacts.
 
 No API key is required for the configured public endpoint.

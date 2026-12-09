@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="790" viewBox="0 0 900 790" role="img" aria-labelledby="title desc">
+<title id="title">Layers of the global US dollar system</title><desc id="desc">Four schematic nested layers, from monetary base through US M2 and international dollar credit to global funding markets. The circles do not represent measured sizes or strict accounting subsets.</desc>
+<rect width="900" height="790" rx="22" fill="#fafbfc"/>
+<g stroke="#6689b5" stroke-width="2.4">
+<circle cx="450" cy="365" r="330" fill="#e9f0f8"/>
+<circle cx="450" cy="400" r="250" fill="#dce7f4"/>
+<circle cx="450" cy="440" r="164" fill="#c8d9ed"/>
+<circle cx="450" cy="472" r="80" fill="#9fbbdd"/>
+</g>
+<g font-family="Arial, sans-serif" text-anchor="middle" fill="#182c44">
+<text x="450" y="87" font-size="25" font-weight="bold">Global dollar financial system</text>
+<text x="450" y="118" font-size="19">FX swaps, forwards, repo and derivatives</text>
+<text x="450" y="198" font-size="24" font-weight="bold">International dollar credit</text>
+<text x="450" y="227" font-size="19">Offshore banks, loans and bonds</text>
+<text x="450" y="321" font-size="24" font-weight="bold">US broad money (M2)</text>
+<text x="450" y="350" font-size="19">Currency and eligible deposits</text>
+<text x="450" y="458" font-size="20" font-weight="bold">Monetary</text><text x="450" y="483" font-size="20" font-weight="bold">base</text><text x="450" y="510" font-size="15">Cash / reserves</text>
+<text x="450" y="737" font-size="19" font-weight="bold">Conceptual layers — not to scale</text>
+<text x="450" y="764" font-size="17">Overlapping measures, not strict accounting subsets or additive stocks.</text>
+</g></svg>
