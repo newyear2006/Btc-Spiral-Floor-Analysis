@@ -1,7 +1,7 @@
 # Bitcoin Halving Spiral Floor
 
-**Data through:** 2026-12-08 (closed UTC day) · **Block:** 979,348
-**Source snapshot:** 2026-12-09T07:32:15+00:00
+**Data through:** 2026-12-09 (closed UTC day) · **Block:** 979,480
+**Source snapshot:** 2026-12-10T07:32:04+00:00
 
 No contact in the interpolated historical series.
 
@@ -9,17 +9,17 @@ No contact in the interpolated historical series.
 
 | Metric | Value |
 |---|---:|
-| BTC price | $47,362.33 |
-| Price 210,000 blocks earlier / contact floor | $16,547.64 |
-| Current gap | +186.2181% |
+| BTC price | $50,439.56 |
+| Price 210,000 blocks earlier / contact floor | $16,628.72 |
+| Current gap | +203.3279% |
 | All-time minimum gap | **+34.1577%** |
 | Minimum log-gap | **0.127616** |
-| Calibrated floor at latest block | $22,199.93 |
-| Remaining blocks to next halving | 70,652 |
+| Calibrated floor at latest block | $22,308.71 |
+| Remaining blocks to next halving | 70,520 |
 | Estimated next halving date | 2028-04-08 (est.) |
-| Date projection rate (last 90 days) | 145.14 blocks/day |
-| Daily prices | 5,988 |
-| Evaluated interpolation breakpoints | 9,246 |
+| Date projection rate (last 90 days) | 145.12 blocks/day |
+| Daily prices | 5,989 |
+| Evaluated interpolation breakpoints | 9,248 |
 | Breakpoints at or below contact | 0 |
 
 ## Research hypothesis A: asymptotic convergence
@@ -54,19 +54,19 @@ For the interval from the latest observation to block 1,050,000 (inclusive):
 
 | Block | Date (UTC) | Contact floor | Calibrated floor | 10th percentile | Median | 90th percentile |
 |---:|---|---:|---:|---:|---:|---:|
-| 979,348 | 2026-12-08 | $16,547.64 | $22,199.93 | $27,848.38 | $45,570.99 | $94,270.74 |
-| 980,000 | 2026-12-13 (est.) | $16,637.71 | $22,320.76 | $27,999.96 | $45,819.04 | $94,783.86 |
-| 990,000 | 2027-02-20 (est.) | $21,089.94 | $28,293.78 | $35,492.73 | $58,080.18 | $120,147.97 |
-| 1,000,000 | 2027-04-30 (est.) | $27,130.49 | $36,397.64 | $45,658.50 | $74,715.41 | $154,560.56 |
-| 1,010,000 | 2027-07-08 (est.) | $29,940.61 | $40,167.64 | $50,387.72 | $82,454.28 | $170,569.62 |
-| 1,020,000 | 2027-09-15 (est.) | $26,940.60 | $36,142.89 | $45,338.93 | $74,192.46 | $153,478.75 |
-| 1,030,000 | 2027-11-22 (est.) | $43,925.02 | $58,928.80 | $73,922.39 | $120,966.33 | $250,237.84 |
-| 1,040,000 | 2028-01-30 (est.) | $48,102.23 | $64,532.84 | $80,952.30 | $132,470.05 | $274,035.09 |
-| 1,050,000 | 2028-04-08 (est.) | $63,780.10 | $85,565.91 | $107,336.93 | $175,645.77 | $363,350.83 |
+| 979,480 | 2026-12-09 | $16,628.72 | $22,308.71 | $27,987.16 | $45,817.94 | $94,720.86 |
+| 980,000 | 2026-12-13 (est.) | $16,637.71 | $22,320.76 | $28,002.28 | $45,842.69 | $94,772.02 |
+| 990,000 | 2027-02-20 (est.) | $21,089.94 | $28,293.78 | $35,495.67 | $58,110.16 | $120,132.96 |
+| 1,000,000 | 2027-04-30 (est.) | $27,130.49 | $36,397.64 | $45,662.28 | $74,753.98 | $154,541.25 |
+| 1,010,000 | 2027-07-08 (est.) | $29,940.61 | $40,167.64 | $50,391.88 | $82,496.85 | $170,548.31 |
+| 1,020,000 | 2027-09-15 (est.) | $26,940.60 | $36,142.89 | $45,342.68 | $74,230.76 | $153,459.58 |
+| 1,030,000 | 2027-11-23 (est.) | $43,925.02 | $58,928.80 | $73,928.50 | $121,028.78 | $250,206.58 |
+| 1,040,000 | 2028-01-31 (est.) | $48,102.23 | $64,532.84 | $80,958.99 | $132,538.44 | $274,000.86 |
+| 1,050,000 | 2028-04-08 (est.) | $63,780.10 | $85,565.91 | $107,345.81 | $175,736.45 | $363,305.45 |
 
 ## Conditional price corridor
 
-Ratios from 139,349 equally weighted block heights in the observed current cycle: 10th percentile **1.682922×**, median **2.753928×**, 90th percentile **5.696931×**. Each factor multiplies the price exactly 210,000 blocks earlier. This is a descriptive scenario range, not an 80% prediction interval.
+Ratios from 139,481 equally weighted block heights in the observed current cycle: 10th percentile **1.683061×**, median **2.755349×**, 90th percentile **5.696220×**. Each factor multiplies the price exactly 210,000 blocks earlier. This is a descriptive scenario range, not an 80% prediction interval.
 
 ## Bitcoin vs. fiat spirals
 
