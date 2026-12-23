@@ -2,7 +2,7 @@
 
 [← Bitcoin charts and floor analysis](Show-Charts.md) · [Repository overview](README.md)
 
-**Bitcoin data through:** 2026-12-21 (UTC) · **Block:** 981,112
+**Bitcoin data through:** 2026-12-22 (UTC) · **Block:** 981,245
 
 ## Bitcoin vs. fiat spirals
 
@@ -51,7 +51,7 @@ In her speech [Navigating stormy waters: reflections on monetary policy](https:/
 
 Instead of mixing intervention sizes, currencies and lending facilities, use one consistent stock: seasonally adjusted US M2 (broad money). This is not central-bank reserves or a central-bank balance sheet. Both spirals use the same Bitcoin block phase; BTC has a logarithmic USD radius, M2 a linear USD-trillion radius. Different units and radial scales mean that the shapes cannot be compared quantitatively by eye.
 
-**Common observation period:** 2010-07-31 – 2026-10-31. US M2 increased from $8.64 trillion to $23.53 trillion (+172.3%).
+**Common observation period:** 2010-07-31 – 2026-11-30. US M2 increased from $8.64 trillion to $23.62 trillion (+173.3%).
 
 ![Observed Bitcoin and US M2 spirals](charts/btc-spiral-floor/bitcoin-vs-fiat-spirals.png)
 
@@ -61,7 +61,7 @@ The absolute gap is M2(h) − M2(h − 210,000); the relative gap is 100 × (M2(
 
 ![Absolute and relative M2 cycle gaps](charts/btc-spiral-floor/money-supply-cycle-gap.png)
 
-Latest gap: **+2.13 trillion USD** (+9.94%). Peak absolute gap: **7.74 trillion USD** (2022-03-31). The observed gaps may grow or shrink; the series does not establish a permanent acceleration or a future collapse.
+Latest gap: **+2.31 trillion USD** (+10.84%). Peak absolute gap: **7.74 trillion USD** (2022-03-31). The observed gaps may grow or shrink; the series does not establish a permanent acceleration or a future collapse.
 
 Source: [Federal Reserve H.6 / FRED M2SL](https://fred.stlouisfed.org/series/M2SL). Monthly averages are assigned to their reference month-end block heights, not publication dates. The preceding-turn value uses linear interpolation between monthly block-height observations. No forward extrapolation, no global fiat aggregate, and no causal inference. Data are subject to revisions.
 
