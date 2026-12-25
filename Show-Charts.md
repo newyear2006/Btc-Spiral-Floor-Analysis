@@ -1,7 +1,7 @@
 # Bitcoin Halving Spiral Floor
 
-**Data through:** 2026-12-23 (closed UTC day) · **Block:** 981,362
-**Source snapshot:** 2026-12-24T07:33:04+00:00
+**Data through:** 2026-12-24 (closed UTC day) · **Block:** 981,487
+**Source snapshot:** 2026-12-25T07:46:51+00:00
 
 No contact in the interpolated historical series.
 
@@ -9,17 +9,17 @@ No contact in the interpolated historical series.
 
 | Metric | Value |
 |---|---:|
-| BTC price | $46,998.79 |
-| Price 210,000 blocks earlier / contact floor | $17,441.98 |
-| Current gap | +169.4579% |
+| BTC price | $49,214.60 |
+| Price 210,000 blocks earlier / contact floor | $17,781.52 |
+| Current gap | +176.7738% |
 | All-time minimum gap | **+34.1577%** |
 | Minimum log-gap | **0.127616** |
-| Calibrated floor at latest block | $23,399.76 |
-| Remaining blocks to next halving | 68,638 |
+| Calibrated floor at latest block | $23,855.28 |
+| Remaining blocks to next halving | 68,513 |
 | Estimated next halving date | 2028-04-16 (est.) |
-| Date projection rate (last 90 days) | 143.24 blocks/day |
-| Daily prices | 6,003 |
-| Evaluated interpolation breakpoints | 9,274 |
+| Date projection rate (last 90 days) | 143.14 blocks/day |
+| Daily prices | 6,004 |
+| Evaluated interpolation breakpoints | 9,275 |
 | Breakpoints at or below contact | 0 |
 
 ## Research hypothesis A: asymptotic convergence
@@ -46,7 +46,7 @@ For the interval from the latest observation to block 1,050,000 (inclusive):
 
 | Extremum | Block | Date (UTC) | Contact floor | Calibrated floor |
 |---|---:|---|---:|---:|
-| Minimum | 981,362 | 2026-12-23 | $17,441.98 | $23,399.76 |
+| Minimum | 981,487 | 2026-12-24 | $17,781.52 | $23,855.28 |
 | Maximum | 1,044,585 | 2028-03-09 (est.) | $73,081.58 | $98,044.56 |
 | Next halving | 1,050,000 | 2028-04-16 (est.) | $63,780.10 | $85,565.91 |
 
@@ -54,18 +54,18 @@ For the interval from the latest observation to block 1,050,000 (inclusive):
 
 | Block | Date (UTC) | Contact floor | Calibrated floor | 10th percentile | Median | 90th percentile |
 |---:|---|---:|---:|---:|---:|---:|
-| 981,362 | 2026-12-23 | $17,441.98 | $23,399.76 | $29,402.65 | $48,031.77 | $99,221.75 |
-| 990,000 | 2027-02-22 (est.) | $21,089.94 | $28,293.78 | $35,552.16 | $58,077.53 | $119,973.81 |
-| 1,000,000 | 2027-05-03 (est.) | $27,130.49 | $36,397.64 | $45,734.96 | $74,712.00 | $154,336.52 |
-| 1,010,000 | 2027-07-11 (est.) | $29,940.61 | $40,167.64 | $50,472.09 | $82,450.52 | $170,322.38 |
-| 1,020,000 | 2027-09-19 (est.) | $26,940.60 | $36,142.89 | $45,414.85 | $74,189.07 | $153,256.28 |
-| 1,030,000 | 2027-11-28 (est.) | $43,925.02 | $58,928.80 | $74,046.17 | $120,960.81 | $249,875.12 |
-| 1,040,000 | 2028-02-06 (est.) | $48,102.23 | $64,532.84 | $81,087.85 | $132,464.00 | $273,637.87 |
-| 1,050,000 | 2028-04-16 (est.) | $63,780.10 | $85,565.91 | $107,516.66 | $175,637.75 | $362,824.16 |
+| 981,487 | 2026-12-24 | $17,781.52 | $23,855.28 | $29,976.31 | $48,954.30 | $101,146.23 |
+| 990,000 | 2027-02-22 (est.) | $21,089.94 | $28,293.78 | $35,553.69 | $58,062.70 | $119,965.43 |
+| 1,000,000 | 2027-05-03 (est.) | $27,130.49 | $36,397.64 | $45,736.92 | $74,692.93 | $154,325.74 |
+| 1,010,000 | 2027-07-12 (est.) | $29,940.61 | $40,167.64 | $50,474.26 | $82,429.47 | $170,310.48 |
+| 1,020,000 | 2027-09-20 (est.) | $26,940.60 | $36,142.89 | $45,416.80 | $74,170.14 | $153,245.58 |
+| 1,030,000 | 2027-11-28 (est.) | $43,925.02 | $58,928.80 | $74,049.35 | $120,929.93 | $249,857.66 |
+| 1,040,000 | 2028-02-06 (est.) | $48,102.23 | $64,532.84 | $81,091.33 | $132,430.19 | $273,618.76 |
+| 1,050,000 | 2028-04-16 (est.) | $63,780.10 | $85,565.91 | $107,521.28 | $175,592.92 | $362,798.81 |
 
 ## Conditional price corridor
 
-Ratios from 141,363 equally weighted block heights in the observed current cycle: 10th percentile **1.685740×**, median **2.753802×**, 90th percentile **5.688674×**. Each factor multiplies the price exactly 210,000 blocks earlier. This is a descriptive scenario range, not an 80% prediction interval.
+Ratios from 141,488 equally weighted block heights in the observed current cycle: 10th percentile **1.685812×**, median **2.753099×**, 90th percentile **5.688276×**. Each factor multiplies the price exactly 210,000 blocks earlier. This is a descriptive scenario range, not an 80% prediction interval.
 
 ## Bitcoin vs. fiat spirals
 

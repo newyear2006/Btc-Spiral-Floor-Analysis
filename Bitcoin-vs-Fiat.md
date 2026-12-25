@@ -2,7 +2,7 @@
 
 [← Bitcoin charts and floor analysis](Show-Charts.md) · [Repository overview](README.md)
 
-**Bitcoin data through:** 2026-12-23 (UTC) · **Block:** 981,362
+**Bitcoin data through:** 2026-12-24 (UTC) · **Block:** 981,487
 
 ## Bitcoin vs. fiat spirals
 
